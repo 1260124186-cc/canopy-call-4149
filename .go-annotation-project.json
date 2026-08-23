@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "project_type": "backend",
+  "project_goal": "本地生态声纹观察记录与审核摘要服务",
+  "roles": [
+    "采样员",
+    "审核员",
+    "研究员"
+  ],
+  "workflows": [
+    {
+      "id": "ingest-observation",
+      "roles": [
+        "采样员"
+      ],
+      "entry": "POST /v1/observations",
+      "steps": [
+        "校验和规范化观察字段",
+        "保存记录并生成标识"
+      ],
+      "success": "返回 pending 观察记录",
+      "failure": "无效字段返回 400",
+      "verification": "API 集成测试",
+      "name": "提交声纹观察",
+      "actor": "采样员"
+    },
+    {
+      "id": "review-observation",
+      "roles": [
+        "审核员"
+      ],
+      "entry": "POST /v1/observations/{id}/review",
+      "steps": [
+        "加载待审核记录",
+        "写入审核状态和备注"
+      ],
+      "success": "返回已审核记录",
+      "failure": "未知记录或非法状态返回 4xx",
+      "verification": "状态流转测试",
+      "name": "审核声纹观察",
+      "actor": "审核员"
+    },
+    {
+      "id": "summarize-site",
+      "roles": [
+        "研究员"
+      ],
+      "entry": "GET /v1/summary",
+      "steps": [
+        "按站点和时间过滤已审核记录",
+        "聚合物种计数和置信度"
+      ],
+      "success": "返回窗口摘要",
+      "failure": "时间参数错误返回 400",
+      "verification": "摘要边界测试",
+      "name": "生成站点摘要",
+      "actor": "研究员"
+    },
+    {
+      "id": "export-window",
+      "roles": [
+        "研究员"
+      ],
+      "entry": "GET /v1/observations",
+      "steps": [
+        "按筛选条件读取记录",
+        "按时间和 id 稳定排序"
+      ],
+      "success": "返回 JSON 列表",
+      "failure": "未知筛选格式返回 400",
+      "verification": "列表查询测试",
+      "name": "查询观察窗口",
+      "actor": "研究员"
+    }
+  ],
+  "modules": {
+    "internal/domain": "实体、状态和值对象",
+    "internal/config": "运行配置",
+    "internal/storage": "线程安全内存仓储",
+    "internal/catalog": "物种名称和站点规则",
+    "internal/ingest": "观察输入校验与规范化",
+    "internal/analysis": "窗口摘要计算",
+    "internal/workflow": "应用服务与状态流转",
+    "internal/api": "HTTP 编解码和路由",
+    "internal/telemetry": "请求计数与诊断信息"
+  },
+  "flow_module_map": {
+    "ingest-observation": [
+      "domain",
+      "catalog",
+      "ingest",
+      "storage",
+      "workflow",
+      "api"
+    ],
+    "review-observation": [
+      "domain",
+      "storage",
+      "workflow",
+      "telemetry",
+      "api"
+    ],
+    "summarize-site": [
+      "domain",
+      "storage",
+      "analysis",
+      "workflow",
+      "api"
+    ],
+    "export-window": [
+      "domain",
+      "storage",
+      "workflow",
+      "api"
+    ]
+  },
+  "interface_flow_map": {
+    "/healthz": "telemetry",
+    "POST /v1/observations": "ingest-observation",
+    "POST /v1/observations/{id}/review": "review-observation",
+    "GET /v1/summary": "summarize-site",
+    "GET /v1/observations": "export-window"
+  },
+  "name": "canopy-call",
+  "summary": "本地生态声纹观察记录与审核摘要服务",
+  "user_roles": [
+    "采样员",
+    "审核员",
+    "研究员"
+  ],
+  "entities": [
+    "observation",
+    "review",
+    "site-summary",
+    "species-catalog"
+  ],
+  "module_plan": [
+    {
+      "package": "internal/ingest",
+      "workflow_ids": [
+        "ingest-observation"
+      ]
+    },
+    {
+      "package": "internal/workflow",
+      "workflow_ids": [
+        "ingest-observation",
+        "review-observation",
+        "summarize-site",
+        "export-window"
+      ]
+    },
+    {
+      "package": "internal/analysis",
+      "workflow_ids": [
+        "summarize-site"
+      ]
+    },
+    {
+      "package": "internal/api",
+      "workflow_ids": [
+        "ingest-observation",
+        "review-observation",
+        "summarize-site",
+        "export-window"
+      ]
+    },
+    {
+      "package": "internal/storage",
+      "workflow_ids": [
+        "ingest-observation",
+        "review-observation",
+        "summarize-site",
+        "export-window"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "observation ingest API",
+      "workflow_ids": [
+        "ingest-observation"
+      ]
+    },
+    {
+      "name": "observation review API",
+      "workflow_ids": [
+        "review-observation"
+      ]
+    },
+    {
+      "name": "site summary API",
+      "workflow_ids": [
+        "summarize-site"
+      ]
+    },
+    {
+      "name": "observation query API",
+      "workflow_ids": [
+        "export-window"
+      ]
+    }
+  ]
+}
