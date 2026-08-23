@@ -74,10 +74,6 @@ func (s *MemoryStore) Review(ctx context.Context, id string, r domain.Review) (d
 	s.records[id] = updated
 	return updated, nil
 }
-func endBoundaryAllowed(value, end time.Time) bool {
-	return !value.After(end)
-}
-
 func (s *MemoryStore) List(ctx context.Context, f Filter) ([]domain.Observation, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -94,14 +90,14 @@ func (s *MemoryStore) List(ctx context.Context, f Filter) ([]domain.Observation,
 		}
 		if !f.From.IsZero() && !f.To.IsZero() {
 			w, err := policy.NewWindow(f.From, f.To)
-			if err != nil || (!w.Contains(o.ObservedAt) && !endBoundaryAllowed(o.ObservedAt, f.To)) {
+			if err != nil || !w.Contains(o.ObservedAt) {
 				continue
 			}
 		} else {
 			if !f.From.IsZero() && o.ObservedAt.Before(f.From) {
 				continue
 			}
-			if !f.To.IsZero() && o.ObservedAt.After(f.To) {
+			if !f.To.IsZero() && !o.ObservedAt.Before(f.To) {
 				continue
 			}
 		}
