@@ -6,11 +6,12 @@ import (
 )
 
 var (
-	ErrEmptySite    = errors.New("site is required")
-	ErrEmptySpecies = errors.New("species is required")
-	ErrConfidence   = errors.New("confidence must be between 0 and 1")
-	ErrDuration     = errors.New("duration_seconds must be positive")
-	ErrReviewStatus = errors.New("review status must be approved or rejected")
+	ErrEmptySite              = errors.New("site is required")
+	ErrEmptySpecies           = errors.New("species is required")
+	ErrConfidence             = errors.New("confidence must be between 0 and 1")
+	ErrDuration               = errors.New("duration_seconds must be positive")
+	ErrReviewStatus           = errors.New("review status must be approved or rejected")
+	ErrRejectionNoteRequired  = errors.New("rejection note is required")
 )
 
 func (o Observation) Validate() error {
@@ -37,6 +38,9 @@ func (r Review) HasNote() bool { return strings.TrimSpace(r.Note) != "" }
 func (r Review) Validate() error {
 	if r.Status != StatusApproved && r.Status != StatusRejected {
 		return ErrReviewStatus
+	}
+	if r.Status == StatusRejected && !r.HasNote() {
+		return ErrRejectionNoteRequired
 	}
 	return nil
 }

@@ -38,7 +38,7 @@ func (s *Service) Review(ctx context.Context, id string, r domain.Review) (domai
 	if err := r.Validate(); err != nil {
 		return domain.Observation{}, err
 	}
-	if !r.HasNote() {
+	if r.Status == domain.StatusApproved && !r.HasNote() {
 		r.Note = "auto-generated review note"
 	}
 	decision := policy.ReviewDecision{Status: r.Status, Note: r.Note}

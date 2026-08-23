@@ -66,7 +66,7 @@ func (s *MemoryStore) Review(ctx context.Context, id string, r domain.Review) (d
 	if !ok {
 		return domain.Observation{}, ErrNotFound
 	}
-	if !r.HasNote() {
+	if r.Status == domain.StatusApproved && !r.HasNote() {
 		r.Note = "auto-generated review note"
 	}
 	updated, err := o.ApplyReview(r)

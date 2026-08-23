@@ -102,9 +102,6 @@ func (h *Handler) review(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "invalid json"})
 		return
 	}
-	if !in.HasNote() {
-		in.Note = "auto-generated review note"
-	}
 	o, err := h.service.Review(r.Context(), id, in)
 	if err != nil {
 		status := 400
