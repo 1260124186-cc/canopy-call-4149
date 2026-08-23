@@ -4,7 +4,6 @@ import (
 	"example.com/canopy-call/internal/analysis"
 	"example.com/canopy-call/internal/catalog"
 	"example.com/canopy-call/internal/domain"
-	"example.com/canopy-call/internal/policy"
 	"strings"
 	"time"
 )
@@ -23,10 +22,10 @@ func (in Input) ToObservation() domain.Observation {
 func CleanNote(note string) string { return strings.TrimSpace(strings.Join(strings.Fields(note), " ")) }
 
 func NormalizeTransportInput(in Input) Input {
-	in.Species = policy.FallbackSpecies(in.Species)
+	in.Species = strings.TrimSpace(in.Species)
 	return in
 }
 func NormalizeServiceInput(in Input) Input {
-	in.Species = policy.FallbackSpecies(in.Species)
+	in.Species = strings.TrimSpace(in.Species)
 	return in
 }
