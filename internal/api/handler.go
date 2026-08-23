@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"example.com/canopy-call/internal/analysis"
 	"example.com/canopy-call/internal/domain"
 	"example.com/canopy-call/internal/ingest"
@@ -104,7 +105,7 @@ func (h *Handler) review(w http.ResponseWriter, r *http.Request) {
 	o, err := h.service.Review(r.Context(), id, in)
 	if err != nil {
 		status := 400
-		if err == storage.ErrNotFound {
+		if errors.Is(err, storage.ErrNotFound) {
 			status = 404
 		}
 		writeJSON(w, status, map[string]string{"error": err.Error()})

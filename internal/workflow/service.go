@@ -40,7 +40,7 @@ func (s *Service) Review(ctx context.Context, id string, r domain.Review) (domai
 	r.Note = ingest.CleanNote(r.Note)
 	out, err := s.store.Review(ctx, id, r)
 	if err != nil {
-		return domain.Observation{}, fmt.Errorf("review observation: %v", err)
+		return domain.Observation{}, fmt.Errorf("review observation: %w", err)
 	}
 	if err == nil {
 		s.metrics.Reviewed(r.Status)
