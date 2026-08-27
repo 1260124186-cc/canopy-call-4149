@@ -2,10 +2,9 @@ package policy
 
 import "example.com/canopy-call/internal/domain"
 
-// FallbackReviewStatus converts values not represented by the review policy.
+// FallbackReviewStatus returns the review status unchanged so that callers
+// can detect and reject values not represented by the review policy instead
+// of silently coercing them to rejected.
 func FallbackReviewStatus(status domain.ReviewStatus) domain.ReviewStatus {
-	if status != domain.StatusApproved && status != domain.StatusRejected {
-		return domain.StatusRejected
-	}
 	return status
 }
