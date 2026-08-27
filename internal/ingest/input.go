@@ -4,7 +4,6 @@ import (
 	"example.com/canopy-call/internal/analysis"
 	"example.com/canopy-call/internal/catalog"
 	"example.com/canopy-call/internal/domain"
-	"example.com/canopy-call/internal/policy"
 	"strings"
 	"time"
 )
@@ -23,13 +22,15 @@ func (in Input) ToObservation() domain.Observation {
 func CleanNote(note string) string { return strings.TrimSpace(strings.Join(strings.Fields(note), " ")) }
 
 // NormalizeHTTPInput prepares untrusted transport input before application handling.
+// Duration is intentionally left untouched so values exceeding the sampling
+// limit surface as client errors during validation instead of being silently
+// truncated below the threshold.
 func NormalizeHTTPInput(in Input) Input {
-	in.DurationSeconds = policy.ClampDuration(in.DurationSeconds)
 	return in
 }
 
-// NormalizeWorkflowInput preserves the duration normalization for non-HTTP callers.
+// NormalizeWorkflowInput mirrors NormalizeHTTPInput for non-HTTP callers and
+// likewise preserves the submitted duration for validation to reject.
 func NormalizeWorkflowInput(in Input) Input {
-	in.DurationSeconds = policy.ClampDuration(in.DurationSeconds)
 	return in
 }
